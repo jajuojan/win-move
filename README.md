@@ -27,6 +27,17 @@ If no configuration file is found in any location, win-move will use the default
 
 See `config.toml.example` for all available actions and configuration options.
 
+## Logging
+
+Run `win-move.exe --log-level debug` from a terminal to see the monitor work area,
+window margins and calculated target position and size on stderr. When moving
+between monitors, debug output also shows both work areas and any retry caused
+by a DPI change.
+
+`--log-level` accepts `off`, `error`, `warn`, `info`, `debug` and `trace`.
+It overrides `RUST_LOG` for this run. Omit the option to keep using `RUST_LOG`
+(errors only when unset). Run `win-move.exe --help` to see the options.
+
 ## Running
 Run With cargo: `cargo run`\
 or\
