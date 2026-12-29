@@ -8,12 +8,11 @@ use crate::common::{
 // TODO: Still requires some tweaking in values
 // TODO: Possibly use min percentage limit to connect to screen edges. Cheating, but outcome might be what we want
 // TODO: For maximized, -> restore -> move to other monitor -> maximize
-// TODO: Change the commented printLns into log.debugs where apropriate
 // TODO: Move the calculations into own functions for testing
 pub fn implement_move_action_to_another_screen(
     foreground_window: Box<dyn Window>,
     system: &dyn Desktop,
-    _action: HotKeyAction,
+    action: HotKeyAction,
 ) {
     let monitor_boxes = system.get_all_monitors();
     let mut all_monitors = vec![];
@@ -22,6 +21,7 @@ pub fn implement_move_action_to_another_screen(
     }
 
     if all_monitors.len() == 1 {
+        log::debug!("{action:?}: only one monitor available");
         return;
     }
 
@@ -77,12 +77,20 @@ pub fn implement_move_action_to_another_screen(
         width: new_width,
         height: new_height,
     };
-    //println!("implement_move_action_to_another_screen: {:?}", target_rect);
+    log::debug!(
+        "{action:?}: window={window_rect:?}, source work area={current_monito_size:?}, \
+         destination work area={target_monitor_size:?}, target={target_rect:?}"
+    );
     foreground_window.move_window(&Rect::from(&target_rect));
 
     // Moving between monitors with diffrent DPI seems to result in different windows sizes in some cases.
     // Issuing the move command again is used as a workaround
-    if target_monitor.get_dpi_info() != current_monitor.get_dpi_info() {
+    let target_dpi = target_monitor.get_dpi_info();
+    let current_dpi = current_monitor.get_dpi_info();
+    if target_dpi != current_dpi {
+        log::debug!(
+            "{action:?}: DPI changed from {current_dpi:?} to {target_dpi:?}, retrying move"
+        );
         foreground_window.move_window(&Rect::from(&target_rect));
     }
 
